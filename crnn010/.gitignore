@@ -1,0 +1,22 @@
+# crnn010 local artifacts — never commit run outputs or data
+outputs/
+data/
+*.keras
+*.h5
+*.tflite
+*.onnx
+*.pt
+*.pth
+*.ckpt
+
+# Notebook / Python cruft
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Logs and OS files
+*.log
+.DS_Store

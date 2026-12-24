@@ -1,0 +1,84 @@
+# crnn010 / PostNets-Bio v0.1 — frozen baseline configuration
+# Every reported run must copy this file into its outputs/runs/<run_id>/ directory.
+
+run:
+  id: null            # auto-generated in the notebook
+  seed: 42
+  tags: [baseline, v0.1]
+
+data:
+  root: null          # null -> GUNSHOT_DATA_ROOT or ../Data/SPLIT_DATASET_750MS
+  train_dir: train
+  val_dir: val
+  test_dir: test
+  manifest: reports/split_manifest.csv
+  positive_prefix: class_1
+  negative_prefix: class_0
+
+audio:
+  sample_rate: 22050
+  clip_ms: 750
+  mono: true
+  peak_normalize: true
+
+frontend:
+  n_mels: 64
+  n_fft: 512
+  hop_length: 128
+  fmin: 0.0
+  fmax: 11025.0
+  power: 1.0
+  pcen:
+    time_constant_s: 0.025
+    alpha: 0.98
+    delta: 2.0
+    r: 0.5
+    eps: 1.0e-6
+    scale: 2147483648.0   # 2**31, matches Model 04
+  zscore: true            # statistics computed on train only
+
+descriptors:
+  enabled: true
+  count: 16
+  normalize: true
+
+model:
+  name: PostNetsBio_v0.1
+  conv_channels: [32, 64, 128]
+  gru_units: 64
+  bidirectional: true
+  attention: true
+  dense_units: 128
+  dropout: 0.4
+  aux_heads: false        # enable only when subtype labels exist
+
+training:
+  batch_size: 32
+  epochs: 60
+  learning_rate: 0.001
+  early_stopping_patience: 10
+  monitor: val_auc
+  loss: focal_bce
+  focal_gamma: 2.0
+  class_weight: balanced
+  mixed_precision: false
+
+augmentation:
+  mic_simulation: true
+  random_gain_db: [-6, 6]
+  time_shift_ms: 50
+  spec_time_mask: 16
+  spec_freq_mask: 8
+  background_mix_snr_db: [5, 20]
+  rir_convolution: false
+
+evaluation:
+  far_targets: [0.001, 0.01, 0.05]
+  bootstrap_ci: 1000
+  report_calibration: true
+  sliding_window_hop_ms: 250
+
+output:
+  dir: outputs
+  save_model: true
+  export_tflite: false

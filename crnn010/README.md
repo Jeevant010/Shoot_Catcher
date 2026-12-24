@@ -79,7 +79,30 @@ Optional environment variable when the dataset lives elsewhere:
 export GUNSHOT_DATA_ROOT=/absolute/path/to/SPLIT_DATASET_750MS
 ```
 
-### Before you train
+### Train, evaluate, listen
+
+```bash
+python build_manifest.py               # source-grouped split (E-1)
+python train.py --prepare              # cache features, about 2 minutes
+python train.py                        # E1: with physics descriptors
+python train.py --no-descriptors       # E0: PCEN stream only
+python train.py --eval-04              # old Model 04, scored the same way
+
+python live_mic.py --check             # is the microphone healthy?
+python live_mic.py                     # live detection, newest run
+python live_mic.py --model 04          # live detection, old model
+python live_mic.py --file clip.wav     # same pipeline on a recording
+python -m unittest test_crnn010        # quick checks
+```
+
+`features.py` is the only frontend: training, evaluation and the microphone all
+use it. `live_mic.py` captures with ALSA's `arecord`, so it needs no PortAudio.
+Model 04 is only read, as a reference; nothing outside `crnn010/` changes.
+
+`build_manifest.py` reads the raw audio in `../../Data-Cleaner/Data` and
+`../../test_dataset` (`--raw`, `--bench` to override), not the old 750 ms split.
+
+### Before you train with the notebook
 
 The shipped split has 22 negative test clips. The smallest non-zero false-alarm
 rate it can measure is **1/22 = 4.5%**. It cannot support a 1% or 0.1% FAR claim.

@@ -259,7 +259,9 @@ def train(rows: list[dict], h: str, args) -> None:
                   f"({time.time() - t0:.0f}s)", flush=True)
 
     model = build_model(use_desc)
-    model.compile(keras.optimizers.Adam(1e-3), keras.losses.BinaryFocalCrossentropy(gamma=2.0))
+    # Keras enables XLA by default; on CPU it makes this model about 2.5x slower.
+    model.compile(keras.optimizers.Adam(1e-3), keras.losses.BinaryFocalCrossentropy(gamma=2.0),
+                  jit_compile=False)
     t0 = time.time()
     hist = model.fit(
         x, y.astype(np.float32), batch_size=64, epochs=args.epochs, verbose=0,

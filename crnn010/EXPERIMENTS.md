@@ -159,7 +159,7 @@ Update the **Status** column below as work happens:
 
 | ID | Status | Run ID | One-line result |
 |---|---|---|---|
-| E-1 | planned | — | — |
+| E-1 | passed | `build_manifest.py` | 0 leaking sources; test has 397 negatives from 308 sources (was 22). Old split: negatives came from 9 recordings, 6 of them in more than one split |
 | E0 | planned | — | — |
 | E1 | planned | — | — |
 | E2 | planned | — | — |
@@ -172,6 +172,18 @@ Update the **Status** column below as work happens:
 | E9 | planned | — | — |
 | E10 | planned | — | — |
 | E11 | planned | — | — |
+
+### Model 04 on the source-grouped split
+
+Scored with `train.py --eval-04`: 750 ms windows every 250 ms, file score = highest
+window. Model 04 was trained on clips from the `val` and `test` firearms, so those
+two rows flatter it; `edge` and `freesound` are new to it.
+
+| Split | Recall, threshold 0.5 | Files falsely flagged | Recall at 1% val FAR | Files falsely flagged |
+|---|---:|---:|---:|---:|
+| test | 98.6% | 12.3% | 47.1% | 0.0% |
+| edge (other corpus) | 98.7% | — | 32.8% | — |
+| freesound (300-clip set) | 65.0% | 30.8% | 4.0% | 1.5% |
 
 ---
 

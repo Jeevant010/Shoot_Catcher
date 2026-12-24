@@ -197,13 +197,11 @@ def friedlander(t: np.ndarray, peak_pa: float = 100.0, duration_s: float = 3e-3,
 
 
 def n_wave(t: np.ndarray, peak_pa: float = 100.0, duration_s: float = 1e-3) -> np.ndarray:
-    """Idealized N-wave: fast positive lobe, negative lobe, recovery."""
+    """Idealized N-wave: jump to +peak, linear fall to -peak, jump back to zero."""
     t = np.asarray(t, dtype=np.float64)
     p = np.zeros_like(t)
     m = (t >= 0.0) & (t <= duration_s)
-    x = t[m] / duration_s
-    # Positive lobe for x < 0.5, negative lobe for x >= 0.5.
-    p[m] = peak_pa * np.where(x < 0.5, 1.0 - 2.0 * x, -1.0 + 2.0 * (x - 0.5))
+    p[m] = peak_pa * (1.0 - 2.0 * t[m] / duration_s)
     return p
 
 
